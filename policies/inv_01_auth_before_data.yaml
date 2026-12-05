@@ -1,0 +1,10 @@
+id: INV-01
+version: "1.0.0"
+name: no-account-data-before-auth
+category: security
+severity: critical
+tier: 1
+pattern: precedence
+trigger: "event.type == 'tool_call' and event.tool.name in ['get_balance', 'get_transactions', 'update_address', 'get_policy_details']"
+guard: "state('auth_verified') == true"
+message: "Account data accessed before caller authentication was verified"

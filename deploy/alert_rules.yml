@@ -1,0 +1,19 @@
+groups:
+  - name: voxaudit_safety_alerts
+    rules:
+      - alert: CriticalViolationBurst
+        expr: increase(voxaudit_violations_total{severity="critical"}[5m]) > 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Burst of critical voice-agent policy violations detected"
+          description: "More than 5 critical violations occurred in the last 5 minutes."
+
+      - alert: HighViolationRateSpike
+        expr: rate(voxaudit_violations_total[5m]) / clamp_min(rate(voxaudit_events_ingested_total[5m]), 1) > 0.05
+        for: 2m
+        labels:
+          severity: high
+        annotations:
+          summary: "Voice-agent violation rate exceeded 5% of ingested events"

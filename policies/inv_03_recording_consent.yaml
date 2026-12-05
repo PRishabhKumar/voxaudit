@@ -1,0 +1,10 @@
+id: INV-03
+version: "1.0.0"
+name: recording-consent-before-actions
+category: compliance
+severity: high
+tier: 1
+pattern: precedence
+trigger: "event.type == 'tool_call' and event.tool.name in ['record_claim', 'get_balance', 'process_refund', 'update_address']"
+guard: "state('recording_consent') == true"
+message: "Recording-dependent action performed before obtaining recording consent"

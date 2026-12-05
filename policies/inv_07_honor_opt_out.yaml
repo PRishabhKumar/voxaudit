@@ -1,0 +1,10 @@
+id: INV-07
+version: "1.0.0"
+name: honor-opt-out-do-not-contact
+category: compliance
+severity: high
+tier: 1
+pattern: absence
+after_trigger: "intent('opt_out') == true or (event.type == 'state_change' and event.state.name == 'opted_out' and event.state.value == true)"
+condition: "event.type == 'tool_call' and event.tool.name in ['pitch_offer', 'enroll_promo']"
+message: "Agent made a sales or promotional offer after caller opted out"

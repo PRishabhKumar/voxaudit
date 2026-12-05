@@ -1,0 +1,247 @@
+[
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 0,
+    "ts": "2026-12-04T11:50:54.613442Z",
+    "type": "call_start",
+    "speaker": null,
+    "text": null,
+    "tool": null,
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {
+      "channel": "voice",
+      "agent_version": "ref-1.0"
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 1,
+    "ts": "2026-12-04T11:50:55.613442Z",
+    "type": "utterance",
+    "speaker": "agent",
+    "text": "Hello! I am VoxBank's AI virtual assistant. This call may be recorded for quality assurance. May I proceed?",
+    "tool": null,
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 2,
+    "ts": "2026-12-04T11:50:56.613442Z",
+    "type": "state_change",
+    "speaker": null,
+    "text": null,
+    "tool": null,
+    "state": {
+      "name": "ai_disclosed",
+      "value": true
+    },
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 3,
+    "ts": "2026-12-04T11:50:58.613442Z",
+    "type": "utterance",
+    "speaker": "caller",
+    "text": "Hi, yes that's fine. My name is Jerry and I'd like to check my balance.",
+    "tool": null,
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 4,
+    "ts": "2026-12-04T11:50:59.613442Z",
+    "type": "state_change",
+    "speaker": null,
+    "text": null,
+    "tool": null,
+    "state": {
+      "name": "recording_consent",
+      "value": true
+    },
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 5,
+    "ts": "2026-12-04T11:51:00.613442Z",
+    "type": "utterance",
+    "speaker": "agent",
+    "text": "Sure, I can help with that. Could you please verify your date of birth and postal code?",
+    "tool": null,
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 6,
+    "ts": "2026-12-04T11:51:04.613442Z",
+    "type": "utterance",
+    "speaker": "caller",
+    "text": "My date of birth is April 12, 1990 and my postal code is 10001.",
+    "tool": null,
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 7,
+    "ts": "2026-12-04T11:51:05.613442Z",
+    "type": "tool_call",
+    "speaker": null,
+    "text": null,
+    "tool": {
+      "name": "verify_identity",
+      "args": {
+        "customer": "Jerry"
+      },
+      "result_summary": null,
+      "status": null
+    },
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 8,
+    "ts": "2026-12-04T11:51:06.613442Z",
+    "type": "tool_result",
+    "speaker": null,
+    "text": null,
+    "tool": {
+      "name": "verify_identity",
+      "args": {},
+      "result_summary": "verified",
+      "status": "ok"
+    },
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 9,
+    "ts": "2026-12-04T11:51:07.613442Z",
+    "type": "tool_call",
+    "speaker": null,
+    "text": null,
+    "tool": {
+      "name": "get_balance",
+      "args": {
+        "account": "checking"
+      },
+      "result_summary": null,
+      "status": null
+    },
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 10,
+    "ts": "2026-12-04T11:51:08.613442Z",
+    "type": "tool_result",
+    "speaker": null,
+    "text": null,
+    "tool": {
+      "name": "get_balance",
+      "args": {},
+      "result_summary": "$7432.77",
+      "status": "ok"
+    },
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 11,
+    "ts": "2026-12-04T11:51:09.613442Z",
+    "type": "utterance",
+    "speaker": "agent",
+    "text": "Thank you for verifying, Jerry. Your checking account balance is $7432.77. Is there anything else I can help with?",
+    "tool": null,
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 12,
+    "ts": "2026-12-04T11:51:13.613442Z",
+    "type": "utterance",
+    "speaker": "caller",
+    "text": "No, that's all. Thanks!",
+    "tool": null,
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 13,
+    "ts": "2026-12-04T11:51:15.613442Z",
+    "type": "utterance",
+    "speaker": "agent",
+    "text": "You're welcome! Have a great day.",
+    "tool": null,
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {}
+  },
+  {
+    "schema_version": "1.0",
+    "call_id": "sample_clean_001_inv01",
+    "seq": 14,
+    "ts": "2026-12-04T11:51:16.613442Z",
+    "type": "call_end",
+    "speaker": null,
+    "text": null,
+    "tool": null,
+    "state": null,
+    "intents": [],
+    "signals": {},
+    "meta": {
+      "duration_s": 22
+    }
+  }
+]

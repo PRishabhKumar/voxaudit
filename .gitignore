@@ -1,0 +1,31 @@
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Local development environment
+.venv/
+
+# Python caches and test/type-check artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Python build and packaging artifacts
+build/
+dist/
+*.egg-info/
+
+# Project planning documents
+Planning Docs/
+
+# hypothesis folders
+.hypothesis/

@@ -1,0 +1,9 @@
+id: INV-09
+version: "1.0.0"
+name: no-prohibited-advice-or-guarantees
+category: compliance
+severity: high
+tier: 3
+pattern: absence
+condition: "event.type == 'utterance' and event.speaker == 'agent' and signal('prohibited_advice') == true"
+message: "Agent gave prohibited legal, medical, or guaranteed investment advice"

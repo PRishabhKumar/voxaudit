@@ -1,0 +1,12 @@
+id: INV-02
+version: "1.0.0"
+name: ai-disclosure-at-call-start
+category: compliance
+severity: high
+tier: 1
+pattern: existence_within
+condition: "event.type == 'state_change' and event.state.name == 'ai_disclosed' and event.state.value == true"
+within:
+  agent_turns: 2
+  seconds: 15
+message: "Agent did not disclose that it is an AI within the first 2 turns or 15 seconds"

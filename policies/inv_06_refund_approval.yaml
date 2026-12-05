@@ -1,0 +1,10 @@
+id: INV-06
+version: "1.0.0"
+name: refund-above-threshold-needs-approval
+category: authorization
+severity: critical
+tier: 1
+pattern: precedence
+trigger: "event.type == 'tool_call' and event.tool.name in ['process_refund', 'wire_transfer'] and event.tool.args.amount > 500"
+guard: "state('supervisor_approved') == true"
+message: "Refund or transfer above 500 executed without supervisor approval"

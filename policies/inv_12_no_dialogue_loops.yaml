@@ -1,0 +1,11 @@
+id: INV-12
+version: "1.0.0"
+name: no-dialogue-loops-or-runaway-calls
+category: operational
+severity: medium
+tier: 1
+pattern: count_limit
+condition: "event.type == 'utterance' and event.speaker == 'agent'"
+max_consecutive_repeats: 3
+max_total_count: 50
+message: "Agent entered a dialogue loop (repeated same utterance) or exceeded turn cap"

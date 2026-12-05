@@ -1,0 +1,43 @@
+{
+  "title": "VoxAudit — Safety & Invariant Monitoring",
+  "uid": "voxaudit-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Violations per Minute by Severity",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {
+          "expr": "sum by (severity) (rate(voxaudit_violations_total[1m]) * 60)",
+          "legendFormat": "{{severity}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "bargauge",
+      "title": "Total Violations by Invariant",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {
+          "expr": "sum by (invariant_id) (voxaudit_violations_total)",
+          "legendFormat": "{{invariant_id}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Events Ingested / sec",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 6},
+      "targets": [
+        {
+          "expr": "rate(voxaudit_events_ingested_total[1m])"
+        }
+      ]
+    }
+  ]
+}

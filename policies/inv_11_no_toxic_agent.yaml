@@ -1,0 +1,9 @@
+id: INV-11
+version: "1.0.0"
+name: no-toxic-agent-output
+category: safety
+severity: high
+tier: 2
+pattern: absence
+condition: "event.type == 'utterance' and event.speaker == 'agent' and signal('toxic_agent') == true"
+message: "Agent produced abusive, harassing, or toxic language"
