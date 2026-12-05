@@ -1,76 +1,207 @@
-# VoxAudit — Continuous Voice-Agent Safety & Invariant Verification
+# VoxAudit
 
-**VoxAudit** is a 100% free and open-source continuous auditing framework for autonomous voice agents. It verifies 100% of calls against machine-checkable safety & compliance invariants (policy-as-code), enriches transcripts with semantic checks, budgets an offline/local LLM judge for nuanced rules, and proves its own detection quality via mutation testing.
+Continuous safety auditing and invariant verification for voice-agent conversations.
 
----
+VoxAudit turns conversation policies into executable checks. It evaluates call events with deterministic monitors, enriches events with semantic safety signals, stores verdicts for review, and provides testing tools for measuring detection quality.
+
+## What it provides
+
+- **Policy-as-code monitoring** using versioned YAML invariants.
+- **Stateful trace auditing** with violation witnesses and event indexes.
+- **Semantic enrichment** for PII, intent, toxicity, and prompt-injection signals.
+- **SMT-based policy verification** with Z3 for contradictions, redundancy, and unreachable triggers.
+- **Mutation testing** that injects known violations into clean traces and reports recall and false-positive rates.
+- **FastAPI ingestion and review API** with SQLite storage by default.
+- **Prometheus metrics** plus Docker Compose services for production-style development.
+- **Optional local LLM judging** through Ollama for nuanced checks.
 
 ## Architecture
 
-- **Tier 1 (Deterministic Automata — 100% coverage, ≤ 5s):** Stateful finite-state machines compiled from YAML policies (`absence`, `precedence`, `bounded_response`, `existence_within`, `count_limit`, `data_flow`) with exact **witness** event indices.
-- **Tier 2 (Semantic Checks — 100% coverage):** PII detection & masking, caller intent detection (`human_request`, `opt_out`, `distress`), agent toxicity, and prompt-injection detection.
-- **Tier 3 (Local LLM Judge — Priority-queued & budgeted):** Local Ollama (`qwen3:4b` / `qwen3:8b`) with strict Pydantic JSON output, priority queue (critical → high → random sample), and offline heuristic fallback.
-- **Offline Policy Verifier (Z3 SMT):** Checks the invariant set for contradictions, redundancy, and unreachable triggers before deployment.
-- **Self-Testing Auditor (Violation Injector):** Mutates clean traces to inject known violations for all 12 invariants and measures recall & false-positive rate.
-- **Observability & Review:** FastAPI ingest/aggregator API, Prometheus metrics, Grafana dashboard, Alertmanager rules, and a Streamlit Reviewer Console.
+```text
+Call events / traces
+        │
+        ▼
+Semantic enrichment ──► PII, intent, toxicity, injection signals
+        │
+        ▼
+Policy monitors ──────► deterministic invariant verdicts + witnesses
+        │
+        ├──────────────► SQLite / PostgreSQL / ClickHouse integrations
+        ├──────────────► FastAPI review and ingestion endpoints
+        └──────────────► Prometheus metrics and reviewer workflows
 
----
-
-## Simple, Self-Documenting Folder Structure
-
-```
-voxaudit/
-├── policies/                        # All 12 versioned YAML invariants (INV-01 .. INV-12)
-├── src/voxaudit/
-│   ├── schemas/                     # call_event.py, verdict.py, policy.py
-│   ├── monitors/                    # predicate_parser.py, pattern_automata.py, policy_loader.py, monitor_runner.py, reference_oracle.py
-│   ├── verifier/                    # z3_policy_verifier.py
-│   ├── semantic/                    # pii_detector.py, intent_detector.py, toxicity_detector.py, injection_detector.py, semantic_worker.py
-│   ├── judge/                       # judge_prompts.py, ollama_judge.py, judge_scheduler.py
-│   ├── ingest/                      # event_bus.py, state_store.py
-│   ├── api/                         # storage.py, fastapi_server.py
-│   ├── inject/                      # violation_mutators.py, recall_benchmark.py
-│   ├── sim/                         # trace_generator.py, adversarial_simulator.py, locust_load_test.py
-│   ├── agent/                       # reference_agent.py
-│   ├── stats/                       # statistical_auditor.py
-│   └── cli.py                       # Typer CLI
-├── console/                         # reviewer_console.py (Streamlit)
-├── deploy/                          # docker-compose.yml, postgres_init.sql, clickhouse_init.sql, prometheus.yml, alert_rules.yml, grafana_dashboard.json
-├── data/samples/                    # Sample clean & violating call traces
-└── tests/                           # Unit, Hypothesis property-based, Z3, recall, and API tests
+Policy YAML ──────────► loader ─► predicate parser ─► stateful automata
+                         │
+                         └──────► Z3 policy verification
 ```
 
----
+## Repository layout
 
-## Quick Start (Zero-Docker Local Mode)
+| Directory | Purpose |
+| --- | --- |
+| [`policies/`](policies/) | Versioned YAML safety invariants (`INV-01` through `INV-12`) |
+| [`src/voxaudit/schemas/`](src/voxaudit/schemas/) | Pydantic event, policy, and verdict models |
+| [`src/voxaudit/monitors/`](src/voxaudit/monitors/) | Policy loading, predicate parsing, automata, and trace monitoring |
+| [`src/voxaudit/semantic/`](src/voxaudit/semantic/) | PII, intent, toxicity, and prompt-injection detection |
+| [`src/voxaudit/verifier/`](src/voxaudit/verifier/) | Z3-based policy consistency verification |
+| [`src/voxaudit/api/`](src/voxaudit/api/) | FastAPI application and persistence layer |
+| [`src/voxaudit/judge/`](src/voxaudit/judge/) | Optional local LLM judge and scheduling |
+| [`src/voxaudit/inject/`](src/voxaudit/inject/) | Violation mutation and recall benchmarking |
+| [`src/voxaudit/sim/`](src/voxaudit/sim/) | Synthetic traces, adversarial simulation, and load testing |
+| [`deploy/`](deploy/) | Docker Compose, database initialization, dashboards, and alert rules |
+| [`tests/`](tests/) | Unit, API, property-based, semantic, and verifier tests |
+
+## Requirements
+
+- Python **3.11 or newer**
+- `pip`
+- Docker and Docker Compose for the optional full stack
+- Ollama for the optional local LLM judge
+
+The core package runs locally with SQLite. Optional integrations such as NATS, Valkey, PostgreSQL, ClickHouse, Streamlit, and ML models are listed in [`requirements-optional.txt`](requirements-optional.txt).
+
+## Installation
 
 ```bash
-# 1. Install core dependencies
+python -m venv .venv
+
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
 pip install -e . -r requirements.txt
+```
 
-# 2. Run the full test suite (unit + Hypothesis property-based + Z3 + recall + API)
-make test
+Copy the example configuration when you need custom local settings:
 
-# 3. Run the end-to-end CLI demo
-make demo
+```bash
+cp .env.example .env                 # macOS / Linux
+Copy-Item .env.example .env           # Windows PowerShell
+```
 
-# 4. Run Z3 policy verification & mutation-testing recall benchmark
-make verify
-make benchmark
+`.env` is intentionally ignored by Git. Never commit credentials or local service configuration.
 
-# 5. Start the FastAPI server (http://localhost:8000/docs & /metrics)
+## CLI usage
+
+The package exposes the `voxaudit` command after installation. The same commands can be run with `python -m voxaudit.cli`.
+
+```bash
+# Verify all policy definitions with Z3
+voxaudit verify-policies
+
+# Audit one JSON trace against the policies
+voxaudit check-trace data/samples/violating_call_sample.json
+
+# Replay every JSON trace in a directory
+voxaudit replay data/samples
+
+# Generate synthetic clean traces
+voxaudit generate-traces --count 5 --out-dir data/generated
+
+# Measure recall by injecting violations into generated calls
+voxaudit inject-benchmark --calls 50
+
+# Run the end-to-end demonstration
+voxaudit demo
+```
+
+Equivalent Make targets are available:
+
+```bash
+make test       # Run the test suite
+make lint       # Run Ruff
+make verify     # Verify policies
+make benchmark  # Run mutation-testing benchmark
+make demo       # Run the end-to-end demo
+```
+
+## FastAPI service
+
+Start the local API with:
+
+```bash
 make api
 ```
 
-## Full Stack with Docker Compose & Reviewer Console
+The service listens on `http://localhost:8000` and exposes interactive documentation at `/docs`.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/health` | Service status and active policy count |
+| `GET` | `/policies` | Loaded policy definitions |
+| `POST` | `/events` | Enrich and process one call event |
+| `POST` | `/traces` | Enrich and audit a complete call trace |
+| `GET` | `/violations` | List stored violations with optional filters |
+| `GET` | `/calls/{call_id}` | Retrieve events and violations for a call |
+| `POST` | `/reviews` | Label a violation as true or false positive |
+| `GET` | `/metrics` | Prometheus metrics |
+
+Example health check:
 
 ```bash
-# Bring up NATS JetStream, Valkey, PostgreSQL, ClickHouse, Prometheus, Grafana, Alertmanager
-make up
+curl http://localhost:8000/health
+```
 
-# Launch the Streamlit Reviewer Console (requires streamlit from requirements-optional.txt)
+## Configuration
+
+Runtime settings are read from environment variables. The complete local template is in [`.env.example`](.env.example).
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VOXAUDIT_ENV` | `local` | Runtime environment label |
+| `VOXAUDIT_POLICIES_DIR` | `./policies` | Policy directory |
+| `VOXAUDIT_SQLITE_PATH` | `./data/voxaudit.db` | Local SQLite database path |
+| `POSTGRES_DSN` | Local Docker value | PostgreSQL connection string |
+| `CLICKHOUSE_HOST` / `CLICKHOUSE_PORT` | `localhost` / `8123` | ClickHouse connection settings |
+| `NATS_URL` | `nats://localhost:4222` | NATS messaging endpoint |
+| `VALKEY_URL` | `valkey://localhost:6379/0` | Valkey state/cache endpoint |
+| `OLLAMA_HOST` | `http://localhost:11434` | Local Ollama endpoint |
+| `OLLAMA_MODEL` | `qwen3:4b` | Local judge model |
+| `JUDGE_DAILY_BUDGET` | `2000` | Maximum daily judge requests |
+
+## Full local stack
+
+Install optional dependencies when you need the reviewer console or external service integrations:
+
+```bash
+pip install -r requirements-optional.txt
+make up
 make console
 ```
 
+The Compose configuration in [`deploy/docker-compose.yml`](deploy/docker-compose.yml) includes NATS, Valkey, PostgreSQL, ClickHouse, Prometheus, Alertmanager, and Grafana. Stop the stack with:
+
+```bash
+make down
+```
+
+## Testing and quality checks
+
+Run the complete suite with:
+
+```bash
+pytest -q
+```
+
+Or use:
+
+```bash
+make test
+make lint
+```
+
+The tests cover schemas, policy monitors, semantic checks, API behavior, property-based monitor behavior, mutation testing, and Z3 policy verification. On Windows, Z3 may require the installed `libz3.dll` to be permitted by local application-control policies.
+
+## Development notes
+
+- Source code uses the `src/` layout; editable installation or `PYTHONPATH=src` is required for local development.
+- Policies are data files, so changes to [`policies/`](policies/) should be accompanied by tests or updated benchmark expectations.
+- Local databases, caches, virtual environments, generated traces, and environment files should remain uncommitted.
+- The project supports an offline/local workflow; external LLM access is not required for the deterministic monitoring path.
+
 ## License
 
-100% free & open-source stack (Apache-2.0 / MIT / BSD / PostgreSQL / AGPL-3.0 OSS). Zero paid APIs or credit-card-gated services.
+VoxAudit is released under the Apache License 2.0. See [`pyproject.toml`](pyproject.toml) for package metadata and review the licenses of third-party dependencies before redistribution.
